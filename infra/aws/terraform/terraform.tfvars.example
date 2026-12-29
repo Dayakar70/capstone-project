@@ -1,0 +1,11 @@
+project_name           = "opsdesk-ai"
+aws_region             = "us-east-1"
+image_tag              = "latest"
+db_name                = "opsdesk"
+db_username            = "opsdesk"
+db_password            = "CHANGE_ME_TO_A_STRONG_PASSWORD"
+backend_desired_count  = 1
+frontend_desired_count = 1
+llm_provider           = "auto"
+gemini_api_key         = ""
+openai_api_key         = ""
