@@ -1,0 +1,26 @@
+name: Render CD
+
+on:
+  workflow_run:
+    workflows: ["CI/CD Pipeline"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  deploy-render:
+    name: Deploy backend to Render
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Trigger Render backend deployment
+        env:
+          RENDER_DEPLOY_KEY: ${{ secrets.RENDER_DEPLOY_KEY }}
+        run: |
+          curl --fail --silent --show-error --request POST \
+            "https://api.render.com/deploy/srv-dcq8fa7lk1mc7387lfag?key=${RENDER_DEPLOY_KEY}"
+
+      - name: Verify backend health
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors \
+            "https://opsdesk-backend-uznn.onrender.com/api/health"
