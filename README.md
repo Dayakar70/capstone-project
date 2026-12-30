@@ -128,7 +128,8 @@ npm run build
 
 ---
 
-## AWS Deployment & 15-Minute Live Demo
+## Deployment (AWS & Free Alternatives) & 15-Minute Live Demo
+- **Free Cloud Deployment (Render Blueprint / Vercel + Neon / Tunnel):** [docs/FREE_DEPLOYMENT.md](docs/FREE_DEPLOYMENT.md)
 - **AWS Guide (EC2 script + Terraform ECS Fargate & RDS):** [infra/aws/AWS_DEPLOYMENT.md](infra/aws/AWS_DEPLOYMENT.md)
 - **15-Minute Live Demo Script:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Plus, Send, Trash2, Wrench } from "lucide-react";
+import { Plus, Send, Trash2, Wrench } from "lucide-react";
 import type { ChatMessage, ChatThread, ToolCallTrace } from "../types";
 import { RichText } from "./RichText";
 
@@ -21,35 +21,13 @@ const STARTER_PROMPTS = [
   "Mark it resolved please",
 ];
 
-function formatOutput(raw: string): string {
-  try {
-    return JSON.stringify(JSON.parse(raw), null, 2);
-  } catch {
-    return raw;
-  }
-}
-
 function ToolTraceCard({ trace }: { trace: ToolCallTrace }) {
-  const [open, setOpen] = useState(false);
   return (
     <div className="trace-card">
-      <button type="button" className="trace-toggle" onClick={() => setOpen((v) => !v)}>
-        {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+      <div className="trace-toggle">
         <Wrench size={13} />
         <span>Tool called: {trace.tool}</span>
-      </button>
-      {open && (
-        <div className="trace-body">
-          <div>
-            <strong>Arguments</strong>
-            <pre className="trace-pre">{JSON.stringify(trace.args, null, 2)}</pre>
-          </div>
-          <div>
-            <strong>Output</strong>
-            <pre className="trace-pre">{formatOutput(trace.output)}</pre>
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

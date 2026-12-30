@@ -127,3 +127,26 @@ def test_thread_lifecycle_and_not_found(client):
     # Subsequent reads/deletes return 404
     assert client.get(f"/api/threads/{thread_id}/messages").status_code == 404
     assert client.delete(f"/api/threads/{thread_id}").status_code == 404
+
+
+def test_database_url_normalization():
+    from app.config import Settings
+
+    s_short = Settings(database_url="postgres://user:pass@host:5432/db")
+    assert s_short.is_postgres is True
+    assert s_short.sqlalchemy_database_url == "postgresql+psycopg://user:pass@host:5432/db"
+    assert s_short.psycopg_dsn == "postgresql://user:pass@host:5432/db"
+
+    s_plain = Settings(database_url="postgresql://user:pass@host:5432/db")
+    assert s_plain.is_postgres is True
+    assert s_plain.sqlalchemy_database_url == "postgresql+psycopg://user:pass@host:5432/db"
+    assert s_plain.psycopg_dsn == "postgresql://user:pass@host:5432/db"
+
+    s_psycopg = Settings(database_url="postgresql+psycopg://user:pass@host:5432/db")
+    assert s_psycopg.is_postgres is True
+    assert s_psycopg.sqlalchemy_database_url == "postgresql+psycopg://user:pass@host:5432/db"
+    assert s_psycopg.psycopg_dsn == "postgresql://user:pass@host:5432/db"
+
+    s_sqlite = Settings(database_url="sqlite:///./opsdesk.db")
+    assert s_sqlite.is_postgres is False
+    assert s_sqlite.sqlalchemy_database_url == "sqlite:///./opsdesk.db"

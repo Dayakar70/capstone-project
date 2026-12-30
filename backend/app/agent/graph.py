@@ -421,7 +421,7 @@ def _demo_planner_node(state: MessagesState) -> dict[str, list[BaseMessage]]:
 
 def _create_checkpointer(settings: Settings):
     """Initialize PostgresSaver when PostgreSQL is configured, else fall back to MemorySaver."""
-    use_postgres = settings.database_url.startswith("postgresql") and settings.checkpointer_backend in {
+    use_postgres = settings.is_postgres and settings.checkpointer_backend in {
         "auto",
         "postgres",
     }

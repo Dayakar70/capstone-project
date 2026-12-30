@@ -50,9 +50,25 @@ class Settings(BaseSettings):
         return "demo"
 
     @property
+    def is_postgres(self) -> bool:
+        return self.database_url.startswith(("postgres://", "postgresql://", "postgresql+"))
+
+    @property
+    def sqlalchemy_database_url(self) -> str:
+        """Normalize cloud provider postgres:// or postgresql:// URLs to psycopg v3."""
+        if self.database_url.startswith("postgres://"):
+            return "postgresql+psycopg://" + self.database_url[len("postgres://") :]
+        if self.database_url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + self.database_url[len("postgresql://") :]
+        return self.database_url
+
+    @property
     def psycopg_dsn(self) -> str:
-        """Convert SQLAlchemy postgresql+psycopg:// URL to plain postgresql:// DSN."""
-        return self.database_url.replace("postgresql+psycopg://", "postgresql://").replace(
+        """Convert SQLAlchemy / cloud URLs to plain postgresql:// DSN for psycopg."""
+        url = self.database_url
+        if url.startswith("postgres://"):
+            return "postgresql://" + url[len("postgres://") :]
+        return url.replace("postgresql+psycopg://", "postgresql://").replace(
             "postgresql+psycopg2://", "postgresql://"
         )
 

@@ -26,7 +26,7 @@ def build_engine(database_url: str):
 
 
 settings = get_settings()
-engine = build_engine(settings.database_url)
+engine = build_engine(settings.sqlalchemy_database_url)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, future=True)
 
 

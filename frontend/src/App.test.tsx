@@ -46,7 +46,7 @@ describe("OpsDesk AI App", () => {
     });
   });
 
-  it("sends a chat message and expands the tool-call inspector", async () => {
+  it("sends a chat message and hides tool-call details", async () => {
     const toolTrace = {
       tool: "search_knowledge_base",
       args: { query: "postgres pool" },
@@ -105,9 +105,8 @@ describe("OpsDesk AI App", () => {
       expect(screen.getByText("Tool called: search_knowledge_base")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Tool called: search_knowledge_base"));
-    expect(screen.getByText("Arguments")).toBeInTheDocument();
-    expect(screen.getByText("Output")).toBeInTheDocument();
+    expect(screen.queryByText("Arguments")).not.toBeInTheDocument();
+    expect(screen.queryByText("Output")).not.toBeInTheDocument();
   });
 
   it("shows error banner and keeps ticket form open when creation fails", async () => {
