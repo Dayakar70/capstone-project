@@ -1,6 +1,28 @@
-# OpsDesk AI — Week 12 Team Capstone Project
+# SmartSupport AI — Full-Stack Intelligent Support & Ticket Triage Platform
 
-**OpsDesk AI** is a full-stack **Intelligent Support & Ticket Triage Copilot** built to cover every deliverable in the Week 12 Team Capstone specification: planning & architecture, FastAPI + PostgreSQL + React + LangGraph (two tools & persistent memory), Docker Compose, GitHub Actions CI, AWS deployment, automated tests, documentation, and a 15-minute live demonstration script.
+**SmartSupport AI** is a production-styled **Intelligent Support, Helpdesk & Ticket Triage Platform** built with **FastAPI + PostgreSQL 16 + React + TypeScript + LangGraph**. It ships with **role-based staff & customer portals**, **two-way ticket conversations**, **executive analytics & SLA tracking**, **formatted Excel (`.xlsx`) reports**, **Dark/Light Mode**, **`Ctrl + K` Command Palette**, **Live Notification Center**, Docker Compose, GitHub Actions CI, AWS deployment templates, and automated tests.
+
+---
+
+## Key Features
+
+- **Authentication & Role-Based Access Control (RBAC)** — `scrypt` password hashing + HMAC-SHA256 JWT tokens with four scoped roles (`admin`, `lead`, `agent`, `customer`), self-signup strictly restricted to customers, and backend `403` enforcement.
+- **Customer Self-Service Help Portal** — Friendly ticket submission form, live **My Tickets** status tracker (`Submitted → In Progress → Resolved`), two-way replies, and read-only Help Center guides.
+- **Ask AI Assistant (LangGraph)** — Stateful chat history with thread search, rename, clear-all, transcript `.md` export, collapsible sidebar, quick prompt chips (`Show queue summary`, `Check SLA breaches`, `Show unassigned tickets`, `Team workload summary`, `Customer portal tickets`), typo-tolerant matching, automatic fallback when external LLM keys time out, and expandable tool-call JSON traces.
+- **Support Tickets & Two-Way Conversations** — Interactive KPI filter cards, **Bulk Ticket Actions** (multi-select Assign, In Progress, Resolve, Delete), slide-over **Edit Incident Details** drawer, **Public Replies** (visible to customers) alongside private **Internal Team Notes** (staff-only), and PostgreSQL-backed **Assignee** selection.
+- **Formatted Excel (`.xlsx`) Reports** — Multi-sheet `openpyxl` workbook (`Tickets Report` with branded banner, KPI strip, color-coded badges, frozen AutoFilter header, dynamic row heights + `Summary` sheet with native Excel bar chart).
+- **Knowledge Base Runbooks** — Category filter pills, clean cards with step counts & tags, reader drawer with numbered troubleshooting checklist, **Copy Steps**, **Ask AI** handoff, and Admin/Lead Edit & Delete.
+- **Analytics & Team SLA Management** — SVG Resolution Rate gauge, Status/Priority/Category breakdowns, Active Escalations, real-time SLA compliance targets (`Critical: 1h`, `High: 4h`, `Medium: 24h`, `Low: 72h`), and full PostgreSQL **Team & Assignee CRUD**.
+- **Modern UX** — Persistent **Dark / Light Mode**, **`Ctrl + K` Quick Command Palette**, **Notification Bell Center**, toast alerts, and confirmation modals.
+
+### Seeded Demo Accounts
+
+| Role | Name | Email | Password |
+|---|---|---|---|
+| **Admin** | GOPI | `admin@smartsupport.ai` | `Admin123!` |
+| **Support Lead** | Priya Nair | `lead@smartsupport.ai` | `Lead123!` |
+| **Agent** | Rahul Menon | `agent@smartsupport.ai` | `Agent123!` |
+| **Customer** | Ravi Kumar | `customer@acme.com` | `Customer123!` |
 
 ---
 
@@ -104,8 +126,15 @@ Open http://localhost:5173 (Vite proxies `/api` requests to `http://localhost:80
 | `GET` | `/api/tickets` | List/filter tickets (`status`, `priority`, `search`) |
 | `POST` | `/api/tickets` | Create a support ticket |
 | `GET` / `PATCH` / `DELETE` | `/api/tickets/{id}` | Inspect, update, or delete a ticket |
+| `GET` | `/api/tickets/export` | Download formatted multi-sheet Excel (`.xlsx`) ticket report |
+| `GET` / `POST` | `/api/tickets/{id}/comments` | Public replies & private internal team notes (RBAC-filtered) |
+| `GET` / `POST` / `DELETE` | `/api/team` | Manage saved support assignees |
+| `POST` | `/api/auth/register` | Customer self-signup (strictly `customer` role) |
+| `POST` | `/api/auth/login` | Authenticate and issue JWT access token |
+| `GET` | `/api/auth/me` | Return the currently authenticated user |
 | `GET` / `POST` | `/api/kb` | Search or add knowledge base runbooks |
-| `GET` / `POST` / `DELETE` | `/api/threads` | Manage conversation threads |
+| `PATCH` / `DELETE` | `/api/kb/{id}` | Edit or delete knowledge base runbooks (Lead/Admin) |
+| `GET` / `POST` / `DELETE` | `/api/threads` | Manage conversation threads (plus `PATCH /api/threads/{id}` rename) |
 | `GET` | `/api/threads/{id}/messages` | Load persisted message history & tool traces |
 | `POST` | `/api/chat` | Send a turn to the LangGraph agent (`thread_id`, `message`) |
 
@@ -150,18 +179,21 @@ opsdesk-ai-capstone/
 ├── backend/
 │   ├── app/
 │   │   ├── agent/                 # LangGraph StateGraph + 2 tools + checkpointer
-│   │   ├── routers/               # FastAPI route handlers
-│   │   ├── services/              # Shared DB business logic
-│   │   ├── models.py              # SQLAlchemy ORM models
+│   │   ├── routers/               # auth, chat, health, kb, metrics, team, tickets
+│   │   ├── services/              # tickets, kb, Excel (.xlsx) report exporter
+│   │   ├── security.py            # scrypt hashing, HS256 JWT & RBAC guards
+│   │   ├── models.py              # Ticket, TicketComment, KBArticle, TeamMember, User, Chat*
 │   │   ├── schemas.py             # Pydantic v2 schemas
-│   │   ├── seed.py                # Idempotent seed data
+│   │   ├── seed.py                # Idempotent seed data & demo accounts
 │   │   └── main.py
-│   ├── tests/                     # pytest API & agent memory/tool tests
+│   ├── tests/                     # pytest API, RBAC/comments & agent tests
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
-│   │   ├── components/            # CopilotView, TicketsView, KnowledgeBaseView, BlueprintView
+│   │   ├── components/            # AuthScreen, CustomerPortal, CopilotView, TicketsView,
+│   │   │                          # KnowledgeBaseView, AnalyticsView, TeamSlaView,
+│   │   │                          # CommandPalette, NotificationBell, ThemeToggle, Toast/Modal
 │   │   ├── api.ts
 │   │   ├── types.ts
 │   │   └── App.tsx

@@ -2,18 +2,32 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, text
 
 from app.agent.graph import OpsDeskAgent
 from app.config import get_settings
 from app.database import Base, SessionLocal, engine
-from app.routers import chat, health, kb, metrics, tickets
+from app.routers import auth, chat, health, kb, metrics, team, tickets
 from app.seed import seed_database
+
+
+def _ensure_schema_migrations() -> None:
+    """Add new nullable/defaulted columns to existing tables without dropping data."""
+    inspector = inspect(engine)
+    if "tickets" in inspector.get_table_names():
+        columns = {col["name"] for col in inspector.get_columns("tickets")}
+        if "reporter_email" not in columns:
+            with engine.begin() as conn:
+                conn.execute(
+                    text("ALTER TABLE tickets ADD COLUMN reporter_email VARCHAR(150) NOT NULL DEFAULT ''")
+                )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
     Base.metadata.create_all(bind=engine)
+    _ensure_schema_migrations()
     if settings.seed_on_startup:
         with SessionLocal() as db:
             seed_database(db)
@@ -47,8 +61,10 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health.router)
+    app.include_router(auth.router)
     app.include_router(metrics.router)
     app.include_router(tickets.router)
+    app.include_router(team.router)
     app.include_router(kb.router)
     app.include_router(chat.router)
 

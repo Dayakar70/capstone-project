@@ -1,77 +1,91 @@
-# 15-Minute Live Demonstration Script — OpsDesk AI
+# 15-Minute Live Demonstration Script — SmartSupport AI
 
-Use this minute-by-minute runbook to present every deliverable of the **Week 12 Team Capstone Project** smoothly.
+Use this minute-by-minute runbook to showcase every feature of **SmartSupport AI** (FastAPI + PostgreSQL 16 + React + TypeScript + LangGraph) smoothly and confidently.
 
-## Pre-Demo Checklist (5 minutes before presenting)
-- Run `docker compose up --build` (or confirm your deployed AWS EC2 URL is reachable).
+## Pre-Demo Checklist (3 minutes before presenting)
+- Start the full stack:
+  ```powershell
+  cd D:\opsdesk-ai-capstone
+  docker compose up --build -d
+  ```
 - Open these tabs side-by-side:
-  1. `http://localhost` (React UI — AI Copilot)
-  2. `http://localhost:8000/docs` (FastAPI Swagger UI)
-  3. GitHub repository Actions tab (`.github/workflows/ci.yml`)
-  4. `docs/ARCHITECTURE.md` diagram preview
-- Confirm `/api/health` returns `{"status": "ok", "database": "ok", ...}`.
+  1. `http://localhost` (or `http://localhost:5173` in local dev) — **SmartSupport AI**
+  2. `http://localhost:8000/docs` — **FastAPI Swagger UI**
+  3. **pgAdmin** connected to `localhost:5433` / database `opsdesk` (optional live DB proof)
+- Verify `/api/health` returns `{"status": "ok", "database": "ok", ...}`.
+
+### Demo Login Accounts (PostgreSQL seeded)
+| Role | Email | Password |
+|---|---|---|
+| **Admin** | `admin@smartsupport.ai` | `Admin123!` |
+| **Support Lead** | `lead@smartsupport.ai` | `Lead123!` |
+| **Agent** | `agent@smartsupport.ai` | `Agent123!` |
+| **Customer** | `customer@acme.com` | `Customer123!` |
 
 ---
 
 ## Minute-by-Minute Runbook
 
-### 0:00 – 2:00 | Problem, Scope & Team Allocation (Member A)
-- Introduce **OpsDesk AI** (Intelligent Support & Ticket Triage Copilot).
-- Briefly walk through `docs/SCOPE.md` and `docs/TICKETS_AND_ALLOCATION.md`:
-  - 4-member ownership split (Backend, AI/LangGraph, Frontend, DevOps/QA).
-  - 15 sprint tickets totaling 55 story points.
-- Show the **Capstone Matrix** tab inside the React app.
+### 0:00 – 1:30 | Problem Statement & Login Experience
+- Show the **Dark Mode / Light Mode** toggle on the split-screen Login page.
+- Explain the unified role-based architecture:
+  - **One smart Sign In screen** routes users automatically based on their JWT role (`admin`, `lead`, `agent` → Staff Console; `customer` → Help Portal).
+  - **Customer Sign Up** is strictly restricted to the `customer` role (nobody can self-register as Admin).
+- Click **`Customer`** (1-click demo login) to start the real end-to-end story.
 
-### 2:00 – 4:00 | Architecture Walkthrough (Member A & Member B)
-- Open `docs/ARCHITECTURE.md` and point to:
-  1. Request path: **React (Nginx) → FastAPI → SQLAlchemy → PostgreSQL 16**.
-  2. LangGraph `StateGraph`: `START → agent → tools_condition → ToolNode → agent → END`.
-  3. Two PostgreSQL-backed tools: `search_knowledge_base` and `manage_tickets`.
-  4. Thread checkpoint memory (`PostgresSaver` on PostgreSQL, `MemorySaver` in unit tests).
+### 1:30 – 3:30 | Customer Self-Service Help Portal
+- Submit a new ticket from **Submit Request** (e.g., *"VPN disconnects every 10 minutes"*, Category: `VPN & Connectivity`, Priority: `High`).
+- Switch to **My Tickets** and point out:
+  - Live progress tracker (`Submitted → In Progress → Resolved`).
+  - Only **this customer's own tickets** are visible (strict backend isolation).
+- Briefly open **Help Center** to show read-only self-service guides.
+- Click **`Sign Out`**.
 
-### 4:00 – 9:00 | Live React + LangGraph Demo (Member B & Member C)
-Stay on the **AI Copilot** tab and run these **5 prompts in sequence** on the same thread:
+### 3:30 – 6:30 | Staff Console — Tickets, Two-Way Comments & Bulk Actions
+- Click **`Admin`** (1-click login) to enter the **Staff Console**.
+- Point out the sleek sidebar (`WORKSPACE`: Ask AI, Tickets, Knowledge Base; `OPERATIONS`: Analytics, Team & SLA) and the **All Systems Live** mini queue card.
+- Click the **`Open Tickets`** KPI card → automatically navigates to **Tickets** with the `Open` filter active.
+- Click the **customer's newly created ticket** to open the slide-over **Edit Incident Details** drawer:
+  - Assign it to **Rahul Menon** and set status to **In Progress**, then click **Save Changes**.
+  - Scroll down to **Conversation & Notes**:
+    - Post a **Public Reply**: *"We are investigating your VPN timeout now."*
+    - Switch to **Internal Note** (yellow private lock badge): *"Checking APAC gateway pool logs."*
+- Select 2+ tickets with the **checkboxes** → show the **Bulk Action Bar** (Bulk Assign, In Progress, Mark Resolved, Admin Delete).
+- Click **`Export Excel`** and open the downloaded **`.xlsx` workbook** to show:
+  - Branded banner, KPI cards, color-coded Status/Priority badges, frozen AutoFilter header, dynamic row heights, and **Sheet 2 (`Summary`) with a native Excel bar chart**.
 
-1. **Introduce memory context:**  
-   `Hi, my name is Priya`  
-   *Point out:* Agent saves the name in the thread's LangGraph checkpoint.
+### 6:30 – 9:30 | Ask AI Assistant (LangGraph + Tool Traces + Insights)
+- Switch to **`Ask AI`**.
+- Run these quick prompt chips in sequence:
+  1. **`Show queue summary`** → Total tickets, Resolution Rate %, Active Critical, Unassigned count, Top Category.
+  2. **`Check SLA breaches`** → Real `created_at` age vs SLA targets (`Critical 1h`, `High 4h`, `Medium 24h`, `Low 72h`).
+  3. **`Show unassigned tickets`** → Lists unassigned cases with actionable tips.
+  4. **`Search the runbook for Postgres pool timeout`** → Expand **`Tool called: search_knowledge_base`** to show real JSON **Arguments** & **Output** from PostgreSQL!
+  5. **`Customer portal tickets`** → Shows tickets submitted through the Customer Portal with reporter emails.
+- Point out **Chat History** search, inline rename, collapsible sidebar, and **`Export`** (`.md` transcript).
 
-2. **Compound dual-tool invocation (KB search + Ticket creation):**  
-   `Search the runbook for Postgres pool timeout and create a critical ticket for that`  
-   *Point out:* Expand **both** Tool-Call Inspector cards showing `search_knowledge_base` and `manage_tickets` arguments and real JSON outputs from PostgreSQL.
+### 9:30 – 11:30 | Knowledge Base, Analytics, Team & SLA + Power-User UX
+- **Knowledge Base:** Click category filter pills (`Database`, `Network`, `Security`…), click a runbook card to show the **numbered step-by-step checklist**, **`Copy Steps`**, **`Ask AI`**, and **Edit / Delete**.
+- **Analytics:** Show the **Resolution Rate SVG gauge**, Status/Priority/Category charts, and **Active Escalations** (click jumps directly to the ticket drawer).
+- **Team & SLA:** Show the 4 SLA policy cards, stacked **Team Workload** bars, and **`+ Add Assignee`** (persisted directly to PostgreSQL `team_members`).
+- **Power-User Extras:**
+  - Click **`Search…`** in the top bar (or press `Ctrl + K`) to jump to any ticket, runbook, or action instantly.
+  - Click the **Notification Bell** to show live SLA breach & unassigned customer alerts.
+  - Toggle **Light / Dark Mode**.
 
-3. **Multi-turn memory reference:**  
-   `Mark it resolved please`  
-   *Point out:* Notice we didn't repeat the ticket ID — LangGraph recalled the last ticket from checkpoint memory and updated it in PostgreSQL!
+### 11:30 – 13:00 | Privacy Verification (Public Reply vs Internal Note)
+- **`Sign Out`** → log back in as **`Customer`**.
+- Open **My Tickets** → click **`View & Reply`** on the ticket updated earlier:
+  - Status is now **In Progress**.
+  - **Public Reply** is visible ✅
+  - **Private Internal Note** is **completely hidden** (enforced on the FastAPI backend + verified by `pytest`)!
+- Also note **Agent** role hides destructive Delete, Clear All, and Export Excel actions (`403 Forbidden` on backend).
 
-4. **Verify memory recall & isolation:**  
-   `What is my name?` → returns **Priya**.  
-   Click **New Thread** and ask `What is my name?` → confirms Thread B does **not** leak Thread A's memory.
+### 13:00 – 14:15 | Architecture, Swagger & Automated Tests
+- Open **`http://localhost:8000/docs`** to show all REST endpoints (`/api/auth`, `/api/tickets`, `/api/tickets/export`, `/api/tickets/{id}/comments`, `/api/team`, `/api/kb`, `/api/chat`).
+- Mention automated test coverage:
+  - **Backend (`backend/`):** `ruff check` clean + **`pytest` 15/15 passing** (CRUD, LangGraph tools/memory, JWT Auth, RBAC `403`, Public vs Internal comment isolation).
+  - **Frontend (`frontend/`):** TypeScript + Vite build + Vitest component tests.
 
-5. **Show live UI sync:**  
-   - Switch to **Tickets** tab → show the newly created & resolved ticket persisted in PostgreSQL, filter by priority, and toggle a status dropdown.
-   - Switch to **Knowledge Base** tab → search `vpn` or `502` to show the exact runbooks queried by Tool 1.
-
-### 9:00 – 10:30 | FastAPI & Swagger Inspection (Member A)
-- Open `http://localhost:8000/docs`.
-- Execute `GET /api/health` and `GET /api/metrics` live to verify DB connectivity, LLM mode, memory backend, and KPI counts.
-
-### 10:30 – 12:30 | Docker Compose, Tests & CI Pipeline (Member D)
-- Show `docker-compose.yml` highlighting the `pg_isready` health check dependency chain (`db → backend → frontend`).
-- Show `.github/workflows/ci.yml`: Ruff lint, `pytest`, TypeScript check, Vitest, Vite production build, and `docker compose build`.
-- Optionally run `pytest -v` in terminal or display the latest green GitHub Actions run.
-
-### 12:30 – 13:45 | AWS Deployment Walkthrough (Member D)
-- Open `infra/aws/AWS_DEPLOYMENT.md`:
-  - **Option A:** One-command EC2 + Docker Compose script (`infra/aws/deploy-ec2.sh`).
-  - **Option B:** Production Terraform templates (`infra/aws/terraform/`) for ECR, RDS PostgreSQL 16, security groups, and ECS Fargate.
-- Mention cost hygiene (`terraform destroy` after demo).
-
-### 13:45 – 15:00 | Wrap-Up & Q&A (All Members)
-- Recap key strengths: real PostgreSQL persistence, transparent tool-call tracing, zero-key demo resilience + optional Gemini/OpenAI drop-in, automated CI/CD, and production-ready AWS templates.
-- Mention next-phase roadmap (`pgvector` semantic search, OAuth2/SSO RBAC, Slack/email ingestion).
-
----
-
-## Backup Plan if Live LLM Rate-Limits or Wi-Fi Drops
-- Set `LLM_PROVIDER=demo` in `.env` and restart the backend container: the full LangGraph `StateGraph`, both PostgreSQL tools, and persistent thread memory continue working 100% offline.
+### 14:15 – 15:00 | Wrap-Up & Q&A
+- Recap strengths: full-stack real PostgreSQL persistence, zero-key resilient AI Copilot with transparent tool traces, role-based security, two-way customer communication, executive Excel reporting, and one-command Docker deployment (`docker compose up --build -d`).

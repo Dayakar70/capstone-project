@@ -24,7 +24,7 @@ def build_tools(session_factory: Callable[[], Session]):
 
     @tool
     def search_knowledge_base(query: str, category: str | None = None) -> str:
-        """Search OpsDesk internal runbooks and troubleshooting articles in PostgreSQL.
+        """Search SmartSupport internal runbooks and troubleshooting articles in PostgreSQL.
 
         Args:
             query: Keywords describing the technical issue, error, or topic.
@@ -101,6 +101,9 @@ def build_tools(session_factory: Callable[[], Session]):
                                 "priority": t.priority,
                                 "category": t.category,
                                 "assignee": t.assignee,
+                                "description": t.description,
+                                "reporter_email": t.reporter_email or "",
+                                "created_at": t.created_at.isoformat() if t.created_at else "",
                             }
                             for t in items
                         ],
@@ -135,7 +138,7 @@ def build_tools(session_factory: Callable[[], Session]):
                     db,
                     TicketCreate(
                         title=title.strip()[:200],
-                        description=(description or "Created via OpsDesk AI Copilot.").strip()[:4000],
+                        description=(description or "Created via SmartSupport AI Copilot.").strip()[:4000],
                         status=status or "open",
                         priority=priority or "medium",
                         category=(category or "general").strip()[:60],

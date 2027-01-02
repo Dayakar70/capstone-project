@@ -17,6 +17,9 @@ dist/
 *.tfvars
 !*.tfvars.example
 
+# Local SQLite database
+*.db
+
 # Terraform
 **/.terraform/
 *.tfstate

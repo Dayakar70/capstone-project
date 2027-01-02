@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
-from app.models import KBArticle, Ticket
+from app.models import KBArticle, TeamMember, Ticket, User
+from app.security import hash_password
 
 SEED_KB_ARTICLES = [
     {
@@ -125,15 +126,59 @@ SEED_TICKETS = [
 ]
 
 
+SEED_TEAM_MEMBERS = [
+    {"name": "Priya Nair", "role": "Support Lead", "email": "priya@smartsupport.ai"},
+    {"name": "Rahul Menon", "role": "Senior SRE", "email": "rahul@smartsupport.ai"},
+    {"name": "Ananya Rao", "role": "Security Engineer", "email": "ananya@smartsupport.ai"},
+    {"name": "Vikram Singh", "role": "Platform Support", "email": "vikram@smartsupport.ai"},
+]
+
+
+SEED_USERS = [
+    ("GOPI", "admin@smartsupport.ai", "Admin123!", "admin"),
+    ("Priya Nair", "lead@smartsupport.ai", "Lead123!", "lead"),
+    ("Rahul Menon", "agent@smartsupport.ai", "Agent123!", "agent"),
+    ("Ravi Kumar", "customer@acme.com", "Customer123!", "customer"),
+]
+
+
 def seed_database(db: Session) -> None:
-    """Idempotently populate initial KB articles and tickets when tables are empty."""
+    """Idempotently populate initial KB articles, team members, demo users, and tickets."""
     existing_slugs = {row[0] for row in db.query(KBArticle.slug).all()}
     for item in SEED_KB_ARTICLES:
         if item["slug"] not in existing_slugs:
             db.add(KBArticle(**item))
 
+    if db.query(TeamMember.id).count() == 0:
+        for member in SEED_TEAM_MEMBERS:
+            db.add(TeamMember(**member))
+
+    existing_emails = {row[0].lower() for row in db.query(User.email).all()}
+    for name, email, password, role in SEED_USERS:
+        if email.lower() not in existing_emails:
+            db.add(
+                User(
+                    name=name,
+                    email=email.lower(),
+                    password_hash=hash_password(password),
+                    role=role,
+                )
+            )
+
     if db.query(Ticket.id).count() == 0:
-        for ticket in SEED_TICKETS:
-            db.add(Ticket(**ticket))
+        for idx, ticket in enumerate(SEED_TICKETS):
+            data = dict(ticket)
+            if idx in (0, 3):
+                data["reporter_email"] = "customer@acme.com"
+            db.add(Ticket(**data))
+    else:
+        # Ensure customer demo sees at least one existing sample ticket when upgrading
+        has_customer_ticket = (
+            db.query(Ticket.id).filter(Ticket.reporter_email == "customer@acme.com").first()
+        )
+        if not has_customer_ticket:
+            first_ticket = db.query(Ticket).order_by(Ticket.id.asc()).first()
+            if first_ticket and not first_ticket.reporter_email:
+                first_ticket.reporter_email = "customer@acme.com"
 
     db.commit()

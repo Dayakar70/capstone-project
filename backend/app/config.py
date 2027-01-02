@@ -1,17 +1,20 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(_ROOT_ENV, ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
 
-    app_name: str = "OpsDesk AI"
+    app_name: str = "SmartSupport AI"
     app_version: str = "1.0.0"
     environment: str = "development"
 
@@ -29,6 +32,8 @@ class Settings(BaseSettings):
     checkpointer_backend: Literal["auto", "postgres", "memory"] = "auto"
 
     seed_on_startup: bool = True
+    jwt_secret: str = "smartsupport-dev-secret-change-in-production-2027"
+    jwt_expire_minutes: int = 720
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -1,5 +1,6 @@
 export type TicketStatus = "open" | "in_progress" | "resolved" | "closed";
 export type TicketPriority = "low" | "medium" | "high" | "critical";
+export type UserRole = "admin" | "lead" | "agent" | "customer";
 
 export interface Ticket {
   id: number;
@@ -9,6 +10,7 @@ export interface Ticket {
   priority: TicketPriority;
   category: string;
   assignee: string;
+  reporter_email?: string;
   created_at: string;
   updated_at: string;
 }
@@ -65,4 +67,36 @@ export interface Metrics {
   chat_threads: number;
   llm_provider: string;
   memory_backend: string;
+}
+
+export interface TeamMember {
+  id: number;
+  name: string;
+  role: string;
+  email: string;
+  created_at: string;
+}
+
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+  created_at: string;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: string;
+  user: AuthUser;
+}
+
+export interface TicketComment {
+  id: number;
+  ticket_id: number;
+  author_name: string;
+  author_role: string;
+  body: string;
+  is_internal: boolean;
+  created_at: string;
 }

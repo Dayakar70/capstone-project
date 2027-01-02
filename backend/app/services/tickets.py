@@ -11,6 +11,7 @@ def list_tickets(
     status: str | None = None,
     priority: str | None = None,
     search: str | None = None,
+    reporter_email: str | None = None,
     limit: int = 100,
 ) -> list[Ticket]:
     query = db.query(Ticket)
@@ -18,6 +19,8 @@ def list_tickets(
         query = query.filter(Ticket.status == status)
     if priority:
         query = query.filter(Ticket.priority == priority)
+    if reporter_email:
+        query = query.filter(Ticket.reporter_email == reporter_email.strip().lower())
     if search:
         pattern = f"%{search.strip()}%"
         query = query.filter(
